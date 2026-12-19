@@ -1,0 +1,28 @@
+# Date: 2026-12-19T18:40:40Z
+# Commit: 820be2bd494ba69f16b5316a681c87943fb09775
+# Command: kubectl -n linkforge get pods,svc,pdb,hpa,ingress,netpol -o wide
+
+NAME                             READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/jaeger-66768c597d-zrvgw      1/1     Running   0          84m   10.244.0.5    linkforge-control-plane   <none>           <none>
+pod/linkforge-58488f4d55-7rxsp   1/1     Running   0          81m   10.244.0.11   linkforge-control-plane   <none>           <none>
+pod/linkforge-58488f4d55-jhkx8   1/1     Running   0          81m   10.244.0.10   linkforge-control-plane   <none>           <none>
+pod/redis-6b96bb6bd6-mhvrg       1/1     Running   0          84m   10.244.0.8    linkforge-control-plane   <none>           <none>
+
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                       AGE   SELECTOR
+service/jaeger      ClusterIP   10.96.252.193   <none>        16686/TCP,4317/TCP,4318/TCP   84m   app.kubernetes.io/name=jaeger
+service/linkforge   ClusterIP   10.96.11.62     <none>        8000/TCP                      84m   app.kubernetes.io/name=linkforge
+service/redis       ClusterIP   10.96.177.101   <none>        6379/TCP                      84m   app.kubernetes.io/name=redis
+
+NAME                                   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/linkforge   1               N/A               1                     84m
+
+NAME                                            REFERENCE              TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/linkforge   Deployment/linkforge   cpu: <unknown>/70%   2         5         2          84m
+
+NAME                                  CLASS   HOSTS             ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/linkforge   nginx   linkforge.local             80      84m
+
+NAME                                                   POD-SELECTOR                       AGE
+networkpolicy.networking.k8s.io/api-egress-allowlist   app.kubernetes.io/name=linkforge   84m
+networkpolicy.networking.k8s.io/jaeger-allow-api       app.kubernetes.io/name=jaeger      84m
+networkpolicy.networking.k8s.io/redis-allow-api        app.kubernetes.io/name=redis       84m

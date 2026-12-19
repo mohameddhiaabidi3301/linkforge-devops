@@ -1,0 +1,21 @@
+# Date: 2026-12-19T18:38:55Z
+# Commit: 7fc4316069b9c071d0cf906fe32e15a7547191ef (latest completed CD run 50521137201; repo HEAD 820be2bd494ba69f16b5316a681c87943fb09775)
+# Source: https://github.com/mohameddhiaabidi3301/linkforge-devops/actions/runs/50521137201
+
+==> Port-forwarding svc/linkforge to localhost:18000
+==> Checking /health
+    /health -> {"status":"ok"}
+==> Checking /ready
+    /ready -> {"status":"ready"}
+==> Creating link via POST /shorten
+    POST /shorten -> 201 {"code":"smoke-1797703556-12557","short_path":"/smoke-1797703556-12557","expires_at":"2026-12-19T18:10:56.658124+00:00"}
+==> Verifying GET /smoke-1797703556-12557 returns 307 redirect
+    GET /smoke-1797703556-12557 -> 307 Location: https://example.com/smoke
+==> Verifying GET /stats/smoke-1797703556-12557 shows clicks == 1
+    /stats/smoke-1797703556-12557 -> {"code":"smoke-1797703556-12557","url":"https://example.com/smoke","clicks":1,"created_at":"2026-12-19T18:05:56.658124+00:00","expires_at":"2026-12-19T18:10:56.692649+00:00"}
+==> Verifying /metrics exposes http_requests_total
+    /metrics -> contains http_requests_total
+==> Verifying shared Redis across two distinct pods
+    Using pod1=linkforge-766f4946fb-mkzm9 and pod2=linkforge-766f4946fb-r68gh
+    Created shared-1797703557-12557 on linkforge-766f4946fb-mkzm9, read on linkforge-766f4946fb-r68gh -> HTTP 307
+SUCCESS: All smoke tests passed!
