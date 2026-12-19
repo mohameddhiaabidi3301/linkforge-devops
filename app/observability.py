@@ -1,15 +1,21 @@
-"""LinkForge observability: Prometheus metrics and structured JSON logs."""
+"""LinkForge observability: Prometheus metrics, JSON logs, and OpenTelemetry tracing."""
 
 import json
 import logging
 import os
 import sys
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request, Response
 from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from prometheus_client import Counter, Gauge, Histogram
 
 EXCLUDED_PATHS = frozenset({"/health", "/ready", "/metrics"})
@@ -43,19 +49,26 @@ class _JsonFormatter(logging.Formatter):
 
 
 def _configure_logger() -> logging.Logger:
-    logger = logging.getLogger("linkforge")
-    logger.setLevel(LOG_LEVEL)
-    if not logger.handlers:
+    log = logging.getLogger("linkforge")
+    log.setLevel(LOG_LEVEL)
+    if not log.handlers:
         handler = logging.StreamHandler(sys.stdout)
         handler.setFormatter(_JsonFormatter())
-        logger.addHandler(handler)
-    logger.propagate = False
-    return logger
+        log.addHandler(handler)
+    log.propagate = False
+    return log
 
 
-def _route_template(request: Request) -> str:
-    route = request.scope.get("route")
-    return route.path if route is not None else "unmatched"
+def _configure_tracing(app: FastAPI) -> None:
+    if os.getenv("OTEL_SDK_DISABLED", "false").lower() == "true":
+        return
+    endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://jaeger:4318").rstrip("/")
+    if not endpoint.endswith("/v1/traces"):
+        endpoint = f"{endpoint}/v1/traces"
+    provider = TracerProvider(resource=Resource.create({"service.name": "linkforge"}))
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
+    trace.set_tracer_provider(provider)
+    FastAPIInstrumentor.instrument_app(app, tracer_provider=provider, excluded_urls="health,ready,metrics")
 
 
 def _trace_fields() -> dict[str, str]:
@@ -65,11 +78,24 @@ def _trace_fields() -> dict[str, str]:
     return {}
 
 
+@contextmanager
+def redis_span(operation: str) -> Iterator[None]:
+    """Wrap a Redis operation in a custom child span."""
+    tracer = trace.get_tracer("linkforge")
+    with tracer.start_as_current_span(f"redis.{operation}", attributes={"db.system": "redis"}):
+        yield
+
+
+def _route_template(request: Request) -> str:
+    route = request.scope.get("route")
+    return route.path if route is not None else "unmatched"
+
+
 logger = _configure_logger()
 
 
 def setup_observability(app: FastAPI) -> None:
-    """Attach HTTP metrics and structured JSON request logging middleware."""
+    """Attach HTTP metrics, structured JSON logs, and OpenTelemetry tracing."""
 
     @app.middleware("http")
     async def observe_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -102,3 +128,5 @@ def setup_observability(app: FastAPI) -> None:
                     **_trace_fields(),
                 }
                 logger.log(level, "http_request", extra={"fields": fields}, exc_info=failed)
+
+    _configure_tracing(app)

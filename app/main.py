@@ -13,7 +13,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field, field_validator
 from redis.exceptions import RedisError
 
-from app.observability import LINKS_CREATED, REDIRECTS_TOTAL, setup_observability
+from app.observability import LINKS_CREATED, REDIRECTS_TOTAL, redis_span, setup_observability
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 ENABLE_DOCS = os.getenv("ENABLE_DOCS", "false").lower() == "true"
@@ -64,17 +64,18 @@ class ShortenRequest(BaseModel):
 
 def _save_link(client: redis.Redis, code: str, url: str, ttl: int | None) -> tuple[bool, datetime]:
     now = datetime.now(UTC)
-    if not client.set(f"clicks:{code}", 0, nx=True, ex=ttl):
-        return False, now
-    try:
-        pipe = client.pipeline()
-        pipe.hset(f"link:{code}", mapping={"url": url, "created_at": now.isoformat()})
-        if ttl is not None:
-            pipe.expire(f"link:{code}", ttl)
-        pipe.execute()
-    except RedisError:
-        client.delete(f"clicks:{code}")
-        raise
+    with redis_span("save_link"):
+        if not client.set(f"clicks:{code}", 0, nx=True, ex=ttl):
+            return False, now
+        try:
+            pipe = client.pipeline()
+            pipe.hset(f"link:{code}", mapping={"url": url, "created_at": now.isoformat()})
+            if ttl is not None:
+                pipe.expire(f"link:{code}", ttl)
+            pipe.execute()
+        except RedisError:
+            client.delete(f"clicks:{code}")
+            raise
     return True, now
 
 
@@ -111,21 +112,23 @@ def metrics() -> Response:
 @app.get("/stats/{code}")
 def get_stats(code: str) -> dict[str, str | int | None]:
     client = get_redis()
-    data = client.hgetall(f"link:{code}")
+    with redis_span("get_stats"):
+        data = client.hgetall(f"link:{code}")
+        ttl = client.ttl(f"link:{code}")
+        clicks = int(client.get(f"clicks:{code}") or 0)
     if not data:
         raise HTTPException(status_code=404, detail="Link not found")
-    ttl = client.ttl(f"link:{code}")
     exp = (datetime.now(UTC) + timedelta(seconds=ttl)).isoformat() if ttl > 0 else None
-    clicks = int(client.get(f"clicks:{code}") or 0)
     return {"code": code, "url": data["url"], "clicks": clicks, "created_at": data["created_at"], "expires_at": exp}
 
 
 @app.get("/{code}")
 def redirect_link(code: str) -> RedirectResponse:
     client = get_redis()
-    url = client.hget(f"link:{code}", "url")
-    if not url:
-        raise HTTPException(status_code=404, detail="Link not found")
-    client.incr(f"clicks:{code}")
+    with redis_span("resolve_link"):
+        url = client.hget(f"link:{code}", "url")
+        if not url:
+            raise HTTPException(status_code=404, detail="Link not found")
+        client.incr(f"clicks:{code}")
     REDIRECTS_TOTAL.inc()
     return RedirectResponse(url=url, status_code=307)
