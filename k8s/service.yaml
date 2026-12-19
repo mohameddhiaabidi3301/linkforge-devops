@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: linkforge
+  namespace: linkforge
+  labels:
+    app.kubernetes.io/name: linkforge
+    app.kubernetes.io/part-of: linkforge
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: linkforge
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

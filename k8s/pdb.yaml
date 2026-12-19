@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: linkforge
+  namespace: linkforge
+  labels:
+    app.kubernetes.io/name: linkforge
+    app.kubernetes.io/part-of: linkforge
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: linkforge
