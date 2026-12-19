@@ -1,0 +1,39 @@
+# Version control & CI/CD
+.git
+.github
+.gitignore
+
+# Python caches & virtualenvs
+__pycache__
+*.py[cod]
+.venv
+venv
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+*.egg-info
+
+# Dev & non-runtime files
+tests
+docs
+k8s
+monitoring
+scripts
+.zap
+requirements-dev.txt
+pyproject.toml
+pytest.ini
+docker-compose.yml
+README.md
+LICENSE
+.env
+.env.*
+
+# Reports & IDE
+bandit-report.*
+trivy-*
+zap-*
+.vscode
+.idea
+.DS_Store
