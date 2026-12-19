@@ -31,14 +31,14 @@ coverage.xml
 junit.xml
 
 # Generated scan reports (curated copies live in docs/evidence/)
-bandit-report.json
-bandit-report.txt
-trivy-report.txt
-trivy-results.sarif
-zap-*.html
-zap-*.json
-zap-*.md
-zap.yaml
+/bandit-report.json
+/bandit-report.txt
+/trivy-report.txt
+/trivy-results.sarif
+/zap-*.html
+/zap-*.json
+/zap-*.md
+/zap.yaml
 
 # IDE & OS
 .vscode/
