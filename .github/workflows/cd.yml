@@ -1,0 +1,129 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Ephemeral Kind, Smoke Test & ZAP
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Determine target commit SHA
+        id: meta
+        run: |
+          SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "Target commit: ${SHA}"
+
+      - name: Checkout triggering commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.meta.outputs.sha }}
+
+      - name: Create ephemeral Kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: linkforge
+          config: k8s/kind-config.yaml
+          wait: 120s
+
+      - name: Build image from checked-out commit and load into Kind
+        run: |
+          IMAGE="linkforge:cd-${{ steps.meta.outputs.short_sha }}"
+          docker build -t "${IMAGE}" .
+          kind load docker-image "${IMAGE}" --name linkforge
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_ENV"
+
+      - name: Deploy manifests using temporary Kustomize copy
+        run: |
+          if ! command -v kustomize >/dev/null 2>&1; then
+            curl -fsSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz" \
+              | tar -xz -C /usr/local/bin kustomize
+          fi
+          TMP_K8S="$(mktemp -d)"
+          cp -r k8s/* "${TMP_K8S}/"
+          (
+            cd "${TMP_K8S}"
+            kustomize edit set image "dhia1958/linkforge=${IMAGE}"
+          )
+          kubectl apply -k "${TMP_K8S}"
+          rm -rf "${TMP_K8S}"
+          kubectl -n linkforge rollout status deploy/redis --timeout=180s
+          kubectl -n linkforge rollout status deploy/jaeger --timeout=180s
+          kubectl -n linkforge rollout status deploy/linkforge --timeout=180s
+          kubectl -n linkforge get pods,svc -o wide
+
+      - name: Run smoke tests (shared Redis + core endpoints)
+        run: |
+          bash scripts/smoke_test.sh | tee smoke-test.txt
+
+      - name: Enable docs ONLY for ephemeral ZAP OpenAPI scan
+        # Production/hardened ConfigMap keeps ENABLE_DOCS=false. We temporarily override
+        # it on the ephemeral Kind Deployment solely so ZAP API scan can read /openapi.json.
+        run: |
+          kubectl -n linkforge set env deploy/linkforge ENABLE_DOCS=true
+          kubectl -n linkforge rollout status deploy/linkforge --timeout=180s
+          kubectl -n linkforge port-forward --address 127.0.0.1 svc/linkforge 8000:8000 >/tmp/pf-zap.log 2>&1 &
+          echo "PF_PID=$!" >> "$GITHUB_ENV"
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/openapi.json >/dev/null; then
+              echo "OpenAPI schema reachable for ZAP"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/pf-zap.log
+          exit 1
+
+      - name: ZAP API Scan against deployed Kind service
+        uses: zaproxy/action-api-scan@5158fe4d9d8fcc75ea204db81317cce7f9e5453d # v0.10.0
+        with:
+          target: http://127.0.0.1:8000/openapi.json
+          format: openapi
+          rules_file_name: .zap/rules.tsv
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: cd-zap-api-report
+
+      - name: Stop ZAP port-forward
+        if: always()
+        run: |
+          if [ -n "${PF_PID:-}" ] && kill -0 "${PF_PID}" 2>/dev/null; then
+            kill "${PF_PID}" 2>/dev/null || true
+          fi
+
+      - name: Dump Kubernetes diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n linkforge get all -o wide || true
+          kubectl -n linkforge describe pods || true
+          kubectl -n linkforge logs -l app.kubernetes.io/name=linkforge --tail=100 || true
+          kubectl -n linkforge logs -l app.kubernetes.io/name=redis --tail=50 || true
+          kubectl -n linkforge logs -l app.kubernetes.io/name=jaeger --tail=50 || true
+
+      - name: Upload smoke test output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cd-smoke-test
+          path: smoke-test.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Tear down ephemeral Kind cluster
+        if: always()
+        run: |
+          kind delete cluster --name linkforge || true

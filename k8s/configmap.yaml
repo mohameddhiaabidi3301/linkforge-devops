@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: linkforge-config
+  namespace: linkforge
+  labels:
+    app.kubernetes.io/name: linkforge
+    app.kubernetes.io/part-of: linkforge
+data:
+  REDIS_URL: "redis://redis:6379/0"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318"
+  OTEL_SDK_DISABLED: "false"
+  ENABLE_DOCS: "false"
+  LOG_LEVEL: "INFO"
+  BASE_URL: "http://linkforge.local"
