@@ -47,7 +47,7 @@ spec:
                     app.kubernetes.io/name: linkforge
       containers:
         - name: api
-          image: dhia1958/linkforge:888ac013b83ee93fd36f62bb39c276baf33b25e3
+          image: dhia1958/linkforge:716a19fa59f5957366367e34c27f3cc4fde01643
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
