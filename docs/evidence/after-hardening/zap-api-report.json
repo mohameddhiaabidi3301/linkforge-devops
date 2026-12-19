@@ -1,0 +1,1543 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Sat, 19 Dec 2026 18:19:09",
+	"created": "2026-12-19T18:19:09.478769614Z",
+	"insights":[
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "8"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "",
+			"key": "insight.network.failure",
+			"description": "Percentage of network failures",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "9"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "90"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "99"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.endpoint.ctype.text/plain",
+			"description": "Percentage of endpoints with content type text/plain",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "72"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "27"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://127.0.0.1:8000",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "130"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://127.0.0.1:8000",
+			"@host": "127.0.0.1",
+			"@port": "8000",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 404 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "10",
+							"uri": "http://127.0.0.1:8000",
+							"nodeName": "http:\/\/127.0.0.1:8000",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "412",
+							"uri": "http://127.0.0.1:8000?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/127.0.0.1:8000 (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "368",
+							"uri": "http://127.0.0.1:8000/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "369",
+							"uri": "http://127.0.0.1:8000/?name=abc",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "765",
+							"uri": "http://127.0.0.1:8000/.DS_Store",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.DS_Store",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "794",
+							"uri": "http://127.0.0.1:8000/._darcs",
+							"nodeName": "http:\/\/127.0.0.1:8000\/._darcs",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "793",
+							"uri": "http://127.0.0.1:8000/.bzr",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.bzr",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "737",
+							"uri": "http://127.0.0.1:8000/.env",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.env",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "750",
+							"uri": "http://127.0.0.1:8000/.git/config",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.git\/config",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "792",
+							"uri": "http://127.0.0.1:8000/.hg",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.hg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "733",
+							"uri": "http://127.0.0.1:8000/.htaccess",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.htaccess",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "747",
+							"uri": "http://127.0.0.1:8000/.idea/WebServers.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.idea\/WebServers.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "766",
+							"uri": "http://127.0.0.1:8000/.php_cs.cache",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.php_cs.cache",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "777",
+							"uri": "http://127.0.0.1:8000/.ssh/id_dsa",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.ssh\/id_dsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "776",
+							"uri": "http://127.0.0.1:8000/.ssh/id_rsa",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.ssh\/id_rsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "751",
+							"uri": "http://127.0.0.1:8000/.svn/entries",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.svn\/entries",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "752",
+							"uri": "http://127.0.0.1:8000/.svn/wc.db",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.svn\/wc.db",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "743",
+							"uri": "http://127.0.0.1:8000/.zap2539082792641569685",
+							"nodeName": "http:\/\/127.0.0.1:8000\/.zap2539082792641569685",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://127.0.0.1:8000/7709596866065441995",
+							"nodeName": "http:\/\/127.0.0.1:8000\/7709596866065441995",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "795",
+							"uri": "http://127.0.0.1:8000/BitKeeper",
+							"nodeName": "http:\/\/127.0.0.1:8000\/BitKeeper",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "780",
+							"uri": "http://127.0.0.1:8000/CHANGELOG.txt",
+							"nodeName": "http:\/\/127.0.0.1:8000\/CHANGELOG.txt",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "753",
+							"uri": "http://127.0.0.1:8000/CVS/root",
+							"nodeName": "http:\/\/127.0.0.1:8000\/CVS\/root",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "767",
+							"uri": "http://127.0.0.1:8000/DEADJOE",
+							"nodeName": "http:\/\/127.0.0.1:8000\/DEADJOE",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "762",
+							"uri": "http://127.0.0.1:8000/FileZilla.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/FileZilla.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "102",
+							"uri": "http://127.0.0.1:8000/WEB-INF/applicationContext.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/WEB-INF\/applicationContext.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "100",
+							"uri": "http://127.0.0.1:8000/WEB-INF/web.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/WEB-INF\/web.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "759",
+							"uri": "http://127.0.0.1:8000/WS_FTP.INI",
+							"nodeName": "http:\/\/127.0.0.1:8000\/WS_FTP.INI",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "757",
+							"uri": "http://127.0.0.1:8000/WS_FTP.ini",
+							"nodeName": "http:\/\/127.0.0.1:8000\/WS_FTP.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "764",
+							"uri": "http://127.0.0.1:8000/WinSCP.ini",
+							"nodeName": "http:\/\/127.0.0.1:8000\/WinSCP.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "791",
+							"uri": "http://127.0.0.1:8000/_framework/blazor.boot.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/_framework\/blazor.boot.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "790",
+							"uri": "http://127.0.0.1:8000/_wpeprivate/config.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/_wpeprivate\/config.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "741",
+							"uri": "http://127.0.0.1:8000/actuator/health",
+							"nodeName": "http:\/\/127.0.0.1:8000\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "778",
+							"uri": "http://127.0.0.1:8000/adminer.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/adminer.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "897",
+							"uri": "http://127.0.0.1:8000/api-docs",
+							"nodeName": "http:\/\/127.0.0.1:8000\/api-docs ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "769",
+							"uri": "http://127.0.0.1:8000/app/etc/local.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/app\/etc\/local.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "http://127.0.0.1:8000/code",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "413",
+							"uri": "http://127.0.0.1:8000/code?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "377",
+							"uri": "http://127.0.0.1:8000/code?name=abc",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "677",
+							"uri": "http://127.0.0.1:8000/code/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "782",
+							"uri": "http://127.0.0.1:8000/composer.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/composer.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "783",
+							"uri": "http://127.0.0.1:8000/composer.lock",
+							"nodeName": "http:\/\/127.0.0.1:8000\/composer.lock",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "749",
+							"uri": "http://127.0.0.1:8000/config/database.yml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/config\/database.yml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "748",
+							"uri": "http://127.0.0.1:8000/config/databases.yml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/config\/databases.yml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "755",
+							"uri": "http://127.0.0.1:8000/core",
+							"nodeName": "http:\/\/127.0.0.1:8000\/core",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "728",
+							"uri": "http://127.0.0.1:8000/elmah.axd",
+							"nodeName": "http:\/\/127.0.0.1:8000\/elmah.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "760",
+							"uri": "http://127.0.0.1:8000/filezilla.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/filezilla.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "788",
+							"uri": "http://127.0.0.1:8000/i.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/i.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "775",
+							"uri": "http://127.0.0.1:8000/id_dsa",
+							"nodeName": "http:\/\/127.0.0.1:8000\/id_dsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "774",
+							"uri": "http://127.0.0.1:8000/id_rsa",
+							"nodeName": "http:\/\/127.0.0.1:8000\/id_rsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "787",
+							"uri": "http://127.0.0.1:8000/info.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/info.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "773",
+							"uri": "http://127.0.0.1:8000/key.pem",
+							"nodeName": "http:\/\/127.0.0.1:8000\/key.pem",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "745",
+							"uri": "http://127.0.0.1:8000/lfm.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/lfm.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "772",
+							"uri": "http://127.0.0.1:8000/myserver.key",
+							"nodeName": "http:\/\/127.0.0.1:8000\/myserver.key",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "901",
+							"uri": "http://127.0.0.1:8000/openapi.yaml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/openapi.yaml ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "786",
+							"uri": "http://127.0.0.1:8000/phpinfo.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/phpinfo.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "771",
+							"uri": "http://127.0.0.1:8000/privatekey.key",
+							"nodeName": "http:\/\/127.0.0.1:8000\/privatekey.key",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "785",
+							"uri": "http://127.0.0.1:8000/server-info",
+							"nodeName": "http:\/\/127.0.0.1:8000\/server-info",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "754",
+							"uri": "http://127.0.0.1:8000/server-status",
+							"nodeName": "http:\/\/127.0.0.1:8000\/server-status",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "770",
+							"uri": "http://127.0.0.1:8000/server.key",
+							"nodeName": "http:\/\/127.0.0.1:8000\/server.key",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "756",
+							"uri": "http://127.0.0.1:8000/sftp-config.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/sftp-config.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "375",
+							"uri": "http://127.0.0.1:8000/shorten",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "411",
+							"uri": "http://127.0.0.1:8000/shorten?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten (class.module.classLoader.DefaultAssertio...)({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "376",
+							"uri": "http://127.0.0.1:8000/shorten?name=abc",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "761",
+							"uri": "http://127.0.0.1:8000/sitemanager.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/sitemanager.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "781",
+							"uri": "http://127.0.0.1:8000/sites/default/files/.ht.sqlite",
+							"nodeName": "http:\/\/127.0.0.1:8000\/sites\/default\/files\/.ht.sqlite",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "768",
+							"uri": "http://127.0.0.1:8000/sites/default/private/files/backup_migrate/scheduled/test.txt",
+							"nodeName": "http:\/\/127.0.0.1:8000\/sites\/default\/private\/files\/backup_migrate\/scheduled\/test.txt",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://127.0.0.1:8000/stats",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "423",
+							"uri": "http://127.0.0.1:8000/stats?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "373",
+							"uri": "http://127.0.0.1:8000/stats?name=abc",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "680",
+							"uri": "http://127.0.0.1:8000/stats/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "739",
+							"uri": "http://127.0.0.1:8000/stats/.env",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/.env",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "735",
+							"uri": "http://127.0.0.1:8000/stats/.htaccess",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/.htaccess",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://127.0.0.1:8000/stats/6845776454750864333",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/6845776454750864333",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://127.0.0.1:8000/stats/code",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "422",
+							"uri": "http://127.0.0.1:8000/stats/code?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "371",
+							"uri": "http://127.0.0.1:8000/stats/code?name=abc",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "682",
+							"uri": "http://127.0.0.1:8000/stats/code/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "731",
+							"uri": "http://127.0.0.1:8000/stats/trace.axd",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/trace.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "898",
+							"uri": "http://127.0.0.1:8000/swagger",
+							"nodeName": "http:\/\/127.0.0.1:8000\/swagger ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "900",
+							"uri": "http://127.0.0.1:8000/swagger-ui/index.html",
+							"nodeName": "http:\/\/127.0.0.1:8000\/swagger-ui\/index.html ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "896",
+							"uri": "http://127.0.0.1:8000/swagger.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/swagger.json ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "902",
+							"uri": "http://127.0.0.1:8000/swagger.yaml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/swagger.yaml ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "904",
+							"uri": "http://127.0.0.1:8000/swagger/ui/index.html",
+							"nodeName": "http:\/\/127.0.0.1:8000\/swagger\/ui\/index.html ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "789",
+							"uri": "http://127.0.0.1:8000/test.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/test.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "729",
+							"uri": "http://127.0.0.1:8000/trace.axd",
+							"nodeName": "http:\/\/127.0.0.1:8000\/trace.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "899",
+							"uri": "http://127.0.0.1:8000/v2/api-docs",
+							"nodeName": "http:\/\/127.0.0.1:8000\/v2\/api-docs ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "895",
+							"uri": "http://127.0.0.1:8000/v3/api-docs",
+							"nodeName": "http:\/\/127.0.0.1:8000\/v3\/api-docs ()({url,alias,ttl_seconds})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "779",
+							"uri": "http://127.0.0.1:8000/vb_test.php",
+							"nodeName": "http:\/\/127.0.0.1:8000\/vb_test.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "784",
+							"uri": "http://127.0.0.1:8000/vim_settings.xml",
+							"nodeName": "http:\/\/127.0.0.1:8000\/vim_settings.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "763",
+							"uri": "http://127.0.0.1:8000/winscp.ini",
+							"nodeName": "http:\/\/127.0.0.1:8000\/winscp.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "758",
+							"uri": "http://127.0.0.1:8000/ws_ftp.ini",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ws_ftp.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "740",
+							"uri": "http://127.0.0.1:8000/zap2597521871942173559",
+							"nodeName": "http:\/\/127.0.0.1:8000\/zap2597521871942173559",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "418",
+							"uri": "http://127.0.0.1:8000",
+							"nodeName": "http:\/\/127.0.0.1:8000 ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "113",
+							"uri": "http://127.0.0.1:8000/?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "124",
+							"uri": "http://127.0.0.1:8000/?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "415",
+							"uri": "http://127.0.0.1:8000/code",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "116",
+							"uri": "http://127.0.0.1:8000/code?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "125",
+							"uri": "http://127.0.0.1:8000/code?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/code (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "531",
+							"uri": "http://127.0.0.1:8000/computeMetadata/v1/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/computeMetadata\/v1\/ ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "421",
+							"uri": "http://127.0.0.1:8000/health",
+							"nodeName": "http:\/\/127.0.0.1:8000\/health ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "114",
+							"uri": "http://127.0.0.1:8000/health?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/health (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "122",
+							"uri": "http://127.0.0.1:8000/health?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/health (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "527",
+							"uri": "http://127.0.0.1:8000/latest/meta-data/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/latest\/meta-data\/ ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "546",
+							"uri": "http://127.0.0.1:8000/metadata/instance",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metadata\/instance ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "547",
+							"uri": "http://127.0.0.1:8000/metadata/v1",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metadata\/v1 ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "420",
+							"uri": "http://127.0.0.1:8000/metrics",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "119",
+							"uri": "http://127.0.0.1:8000/metrics?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "126",
+							"uri": "http://127.0.0.1:8000/metrics?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "534",
+							"uri": "http://127.0.0.1:8000/opc/v1/instance/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/opc\/v1\/instance\/ ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "539",
+							"uri": "http://127.0.0.1:8000/opc/v2/instance/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/opc\/v2\/instance\/ ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "416",
+							"uri": "http://127.0.0.1:8000/openapi.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/openapi.json ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "121",
+							"uri": "http://127.0.0.1:8000/openapi.json?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/openapi.json (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "123",
+							"uri": "http://127.0.0.1:8000/openapi.json?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/openapi.json (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "549",
+							"uri": "http://127.0.0.1:8000/openstack/latest/meta_data.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/openstack\/latest\/meta_data.json ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "419",
+							"uri": "http://127.0.0.1:8000/ready",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ready ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "115",
+							"uri": "http://127.0.0.1:8000/ready?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ready (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "120",
+							"uri": "http://127.0.0.1:8000/ready?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ready (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "426",
+							"uri": "http://127.0.0.1:8000/shorten",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten ()(------57c39933-173b-444e-92b2-50b9e72a5514\r\nContent-Disposition: form-data; name=\"1\"\r\n\r\n{}\r\n------57c39933-173b-444e-92b2-50b9e72a5514\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$1:a:a\"]\r\n------57c39933-173b-444e-92b2-50b9e72a5514--\r\n)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "414",
+							"uri": "http://127.0.0.1:8000/shorten",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "http://127.0.0.1:8000/shorten",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "112",
+							"uri": "http://127.0.0.1:8000/shorten?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "117",
+							"uri": "http://127.0.0.1:8000/shorten?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "675",
+							"uri": "http://127.0.0.1:8000/shorten/",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten\/ ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "425",
+							"uri": "http://127.0.0.1:8000/stats",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "128",
+							"uri": "http://127.0.0.1:8000/stats?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "129",
+							"uri": "http://127.0.0.1:8000/stats?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "424",
+							"uri": "http://127.0.0.1:8000/stats/code",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "127",
+							"uri": "http://127.0.0.1:8000/stats/code?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo s0gc0sqnjaau...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "130",
+							"uri": "http://127.0.0.1:8000/stats/code?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo s0gc0sqnjaau6qwlxgrn',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						}
+					],
+					"count": "129",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "14"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "3",
+							"uri": "http://127.0.0.1:8000/health",
+							"nodeName": "http:\/\/127.0.0.1:8000\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "http://127.0.0.1:8000/openapi.json",
+							"nodeName": "http:\/\/127.0.0.1:8000\/openapi.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "http://127.0.0.1:8000/ready",
+							"nodeName": "http:\/\/127.0.0.1:8000\/ready",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://127.0.0.1:8000/stats/code",
+							"nodeName": "http:\/\/127.0.0.1:8000\/stats\/code",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "http://127.0.0.1:8000/shorten",
+							"nodeName": "http:\/\/127.0.0.1:8000\/shorten ()({url,alias,ttl_seconds})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "4"
+				},
+				{
+					"pluginid": "10104",
+					"alertRef": "10104",
+					"alert": "User Agent Fuzzer",
+					"name": "User Agent Fuzzer",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.</p>",
+					"instances":[ 
+						{
+							"id": "838",
+							"uri": "http://127.0.0.1:8000/metrics",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics",
+							"method": "GET",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "831",
+							"uri": "http://127.0.0.1:8000/metrics",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics",
+							"method": "GET",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "822",
+							"uri": "http://127.0.0.1:8000/metrics",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics",
+							"method": "GET",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "849",
+							"uri": "http://127.0.0.1:8000/metrics",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics",
+							"method": "GET",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "855",
+							"uri": "http://127.0.0.1:8000/metrics",
+							"nodeName": "http:\/\/127.0.0.1:8000\/metrics",
+							"method": "GET",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "<p>https://owasp.org/projects/web-security-testing-guide</p>",
+					"cweid": "0",
+					"wascid": "0",
+					"sourceid": "913"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}
