@@ -1,87 +1,97 @@
-"""LinkForge URL shortener REST API."""
-
-from datetime import datetime, timezone
+"""LinkForge URL shortener API (Redis-backed; never fetches target URLs)."""
 import os
+import re
 import secrets
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
-
-from fastapi import FastAPI, HTTPException, Response
+import redis
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from pydantic import BaseModel, field_validator
-import redis
+from pydantic import BaseModel, Field, field_validator
 from redis.exceptions import RedisError
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 ENABLE_DOCS = os.getenv("ENABLE_DOCS", "false").lower() == "true"
 BASE_URL = os.getenv("BASE_URL", "").rstrip("/")
-LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-OTEL_EXPORTER_OTLP_ENDPOINT = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
-OTEL_SDK_DISABLED = os.getenv("OTEL_SDK_DISABLED", "false").lower() == "true"
-MAX_URL_LENGTH = 2048
-
-app = FastAPI(
-    title="LinkForge",
-    version="0.1.0",
-    docs_url="/docs" if ENABLE_DOCS else None,
-    redoc_url="/redoc" if ENABLE_DOCS else None,
-    openapi_url="/openapi.json" if ENABLE_DOCS else None,
-)
-_redis_client: redis.Redis | None = None
-
+ALIAS_RE = re.compile(r"^[A-Za-z0-9_-]{3,32}$")
+RESERVED = frozenset({"health", "ready", "metrics", "shorten", "stats", "docs", "redoc", "openapi"})
+_d = "/docs" if ENABLE_DOCS else None
+_r = "/redoc" if ENABLE_DOCS else None
+_o = "/openapi.json" if ENABLE_DOCS else None
+app = FastAPI(title="LinkForge", version="0.1.0", docs_url=_d, redoc_url=_r, openapi_url=_o)
+_redis: redis.Redis | None = None
 
 def get_redis() -> redis.Redis:
-    """Return a lazily initialized Redis client."""
-    global _redis_client
-    if _redis_client is None:
-        _redis_client = redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2, socket_timeout=2)
-    return _redis_client
+    global _redis
+    if _redis is None:
+        _redis = redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2, socket_timeout=2)
+    return _redis
 
+@app.exception_handler(RedisError)
+def redis_error_handler(_req: Request, _exc: RedisError) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"status": "unavailable", "detail": "Storage unavailable"})
 
 class ShortenRequest(BaseModel):
     url: str
+    alias: str | None = None
+    ttl_seconds: int | None = Field(default=None, ge=60, le=2_592_000)
 
     @field_validator("url")
     @classmethod
-    def validate_url(cls, value: str) -> str:
-        cleaned = value.strip()
-        if len(cleaned) > MAX_URL_LENGTH:
-            raise ValueError(f"URL exceeds {MAX_URL_LENGTH} characters")
-        parsed = urlparse(cleaned)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("URL must use http or https with a valid host")
-        return cleaned
+    def check_url(cls, value: str) -> str:
+        url = value.strip()
+        p = urlparse(url)
+        if len(url) > 2048 or p.scheme not in {"http", "https"} or not p.netloc:
+            raise ValueError("URL must be http/https with a valid host and <= 2048 chars")
+        return url
 
+    @field_validator("alias")
+    @classmethod
+    def check_alias(cls, value: str | None) -> str | None:
+        if value is not None and (not ALIAS_RE.fullmatch(value) or value.lower() in RESERVED):
+            raise ValueError("Alias must match ^[A-Za-z0-9_-]{3,32}$ and not be reserved")
+        return value
+
+def _save_link(client: redis.Redis, code: str, url: str, ttl: int | None) -> tuple[bool, datetime]:
+    now = datetime.now(timezone.utc)
+    if not client.set(f"clicks:{code}", 0, nx=True, ex=ttl):
+        return False, now
+    try:
+        pipe = client.pipeline()
+        pipe.hset(f"link:{code}", mapping={"url": url, "created_at": now.isoformat()})
+        if ttl is not None:
+            pipe.expire(f"link:{code}", ttl)
+        pipe.execute()
+    except RedisError:
+        client.delete(f"clicks:{code}")
+        raise
+    return True, now
 
 @app.post("/shorten", status_code=201)
 def shorten_url(payload: ShortenRequest) -> dict[str, str | None]:
-    """Create a short link (never fetches the target URL server-side)."""
     client = get_redis()
-    code = secrets.token_urlsafe(5)
-    created_at = datetime.now(timezone.utc).isoformat()
-    client.hset(f"link:{code}", mapping={"url": payload.url, "created_at": created_at})
-    client.set(f"clicks:{code}", 0)
-    return {"code": code, "short_path": f"/{code}", "expires_at": None}
-
+    candidates = [payload.alias] if payload.alias else [secrets.token_urlsafe(5) for _ in range(5)]
+    for code in candidates:
+        saved, now = _save_link(client, code, payload.url, payload.ttl_seconds)
+        if saved:
+            exp = (now + timedelta(seconds=payload.ttl_seconds)).isoformat() if payload.ttl_seconds else None
+            return {"code": code, "short_path": f"/{code}", "expires_at": exp}
+    status = 409 if payload.alias else 503
+    raise HTTPException(status_code=status, detail="Alias already in use" if payload.alias else "Code collision")
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
-
 @app.get("/ready")
-def ready() -> Response:
-    try:
-        get_redis().ping()
-    except RedisError:
-        return JSONResponse(status_code=503, content={"status": "unavailable"})
-    return JSONResponse(status_code=200, content={"status": "ready"})
-
+def ready() -> dict[str, str]:
+    get_redis().ping()
+    return {"status": "ready"}
 
 @app.get("/metrics")
 def metrics() -> Response:
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
-
 
 @app.get("/stats/{code}")
 def get_stats(code: str) -> dict[str, str | int | None]:
@@ -89,18 +99,13 @@ def get_stats(code: str) -> dict[str, str | int | None]:
     data = client.hgetall(f"link:{code}")
     if not data:
         raise HTTPException(status_code=404, detail="Link not found")
-    return {
-        "code": code,
-        "url": data["url"],
-        "clicks": int(client.get(f"clicks:{code}") or 0),
-        "created_at": data["created_at"],
-        "expires_at": None,
-    }
-
+    ttl = client.ttl(f"link:{code}")
+    exp = (datetime.now(timezone.utc) + timedelta(seconds=ttl)).isoformat() if ttl > 0 else None
+    clicks = int(client.get(f"clicks:{code}") or 0)
+    return {"code": code, "url": data["url"], "clicks": clicks, "created_at": data["created_at"], "expires_at": exp}
 
 @app.get("/{code}")
 def redirect_link(code: str) -> RedirectResponse:
-    """Increment clicks atomically and redirect with HTTP 307 (declared last)."""
     client = get_redis()
     url = client.hget(f"link:{code}", "url")
     if not url:
