@@ -247,7 +247,7 @@ redirects_total 1.0
 
 The multi-stage `Dockerfile` uses pinned `python:3.12.16-slim-bookworm`, runs `apt-get upgrade`, installs wheels via BuildKit bind mount, runs as non-root `appuser` (`UID/GID 10001`), uses a Python-based `HEALTHCHECK` (no `curl`), and launches Uvicorn with `--no-access-log`.
 
-- **Image size:** **50.6 MB compressed on Docker Hub, about 240 MB unpacked on disk**.
+- **Image size:** **53.86 MB compressed on Docker Hub** (`latest` / OTel builds; `50.63 MB` pre-OTel), **about 240 MB unpacked on disk**.
 
 ```bash
 # Build locally
