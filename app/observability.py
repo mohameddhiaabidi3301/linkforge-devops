@@ -6,7 +6,7 @@ import os
 import sys
 import time
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request, Response
 from opentelemetry import trace
@@ -15,9 +15,7 @@ from prometheus_client import Counter, Gauge, Histogram
 EXCLUDED_PATHS = frozenset({"/health", "/ready", "/metrics"})
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
-REQUEST_COUNT = Counter(
-    "http_requests_total", "Total HTTP requests", ["method", "path", "status"]
-)
+REQUEST_COUNT = Counter("http_requests_total", "Total HTTP requests", ["method", "path", "status"])
 REQUEST_DURATION = Histogram(
     "http_request_duration_seconds",
     "HTTP request latency in seconds",
@@ -32,7 +30,7 @@ REDIRECTS_TOTAL = Counter("redirects_total", "Total successful redirects")
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, object] = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "message": record.getMessage(),
         }
@@ -74,9 +72,7 @@ def setup_observability(app: FastAPI) -> None:
     """Attach HTTP metrics and structured JSON request logging middleware."""
 
     @app.middleware("http")
-    async def observe_request(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+    async def observe_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         start = time.perf_counter()
         REQUESTS_IN_PROGRESS.inc()
         status = 500
