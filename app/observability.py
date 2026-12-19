@@ -20,6 +20,16 @@ from prometheus_client import Counter, Gauge, Histogram
 
 EXCLUDED_PATHS = frozenset({"/health", "/ready", "/metrics"})
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=(), interest-cohort=(), payment=(), usb=()",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+}
 
 REQUEST_COUNT = Counter("http_requests_total", "Total HTTP requests", ["method", "path", "status"])
 REQUEST_DURATION = Histogram(
@@ -106,6 +116,8 @@ def setup_observability(app: FastAPI) -> None:
         try:
             response = await call_next(request)
             status = response.status_code
+            for key, value in SECURITY_HEADERS.items():
+                response.headers.setdefault(key, value)
             return response
         except Exception:
             failed = True

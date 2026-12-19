@@ -95,7 +95,7 @@ jobs:
           format: openapi
           rules_file_name: .zap/rules.tsv
           allow_issue_writing: false
-          fail_action: false
+          fail_action: true
           artifact_name: cd-zap-api-report
 
       - name: Stop ZAP port-forward

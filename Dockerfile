@@ -21,7 +21,8 @@ RUN apt-get update \
 WORKDIR /app
 
 RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
-    pip install --no-cache-dir --no-index --find-links=/wheels /wheels/*.whl
+    pip install --no-cache-dir --no-index --find-links=/wheels /wheels/*.whl \
+    && rm -rf /usr/local/lib/python3.12/site-packages/pip* /usr/local/bin/pip*
 
 COPY --chown=appuser:appuser app ./app
 
