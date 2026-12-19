@@ -1,9 +1,11 @@
 """LinkForge URL shortener API (Redis-backed; never fetches target URLs)."""
+
 import os
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlparse
+
 import redis
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -25,15 +27,18 @@ app = FastAPI(title="LinkForge", version="0.1.0", docs_url=_d, redoc_url=_r, ope
 setup_observability(app)
 _redis: redis.Redis | None = None
 
+
 def get_redis() -> redis.Redis:
     global _redis
     if _redis is None:
         _redis = redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2, socket_timeout=2)
     return _redis
 
+
 @app.exception_handler(RedisError)
 def redis_error_handler(_req: Request, _exc: RedisError) -> JSONResponse:
     return JSONResponse(status_code=503, content={"status": "unavailable", "detail": "Storage unavailable"})
+
 
 class ShortenRequest(BaseModel):
     url: str
@@ -56,8 +61,9 @@ class ShortenRequest(BaseModel):
             raise ValueError("Alias must match ^[A-Za-z0-9_-]{3,32}$ and not be reserved")
         return value
 
+
 def _save_link(client: redis.Redis, code: str, url: str, ttl: int | None) -> tuple[bool, datetime]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if not client.set(f"clicks:{code}", 0, nx=True, ex=ttl):
         return False, now
     try:
@@ -70,6 +76,7 @@ def _save_link(client: redis.Redis, code: str, url: str, ttl: int | None) -> tup
         client.delete(f"clicks:{code}")
         raise
     return True, now
+
 
 @app.post("/shorten", status_code=201)
 def shorten_url(payload: ShortenRequest) -> dict[str, str | None]:
@@ -84,18 +91,22 @@ def shorten_url(payload: ShortenRequest) -> dict[str, str | None]:
     status = 409 if payload.alias else 503
     raise HTTPException(status_code=status, detail="Alias already in use" if payload.alias else "Code collision")
 
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
 
 @app.get("/ready")
 def ready() -> dict[str, str]:
     get_redis().ping()
     return {"status": "ready"}
 
+
 @app.get("/metrics")
 def metrics() -> Response:
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
 
 @app.get("/stats/{code}")
 def get_stats(code: str) -> dict[str, str | int | None]:
@@ -104,9 +115,10 @@ def get_stats(code: str) -> dict[str, str | int | None]:
     if not data:
         raise HTTPException(status_code=404, detail="Link not found")
     ttl = client.ttl(f"link:{code}")
-    exp = (datetime.now(timezone.utc) + timedelta(seconds=ttl)).isoformat() if ttl > 0 else None
+    exp = (datetime.now(UTC) + timedelta(seconds=ttl)).isoformat() if ttl > 0 else None
     clicks = int(client.get(f"clicks:{code}") or 0)
     return {"code": code, "url": data["url"], "clicks": clicks, "created_at": data["created_at"], "expires_at": exp}
+
 
 @app.get("/{code}")
 def redirect_link(code: str) -> RedirectResponse:
