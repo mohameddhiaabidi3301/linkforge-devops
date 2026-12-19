@@ -1,0 +1,22 @@
+# Optional bonus: requires ingress-nginx controller installed in the cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: linkforge
+  namespace: linkforge
+  labels:
+    app.kubernetes.io/name: linkforge
+    app.kubernetes.io/part-of: linkforge
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: linkforge.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: linkforge
+                port:
+                  number: 8000
