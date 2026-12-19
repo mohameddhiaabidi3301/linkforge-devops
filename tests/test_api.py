@@ -221,3 +221,48 @@ def test_json_log_records_exception_on_500() -> None:
     assert entries[0]["level"] == "ERROR"
     assert entries[0]["status"] == 500
     assert "RuntimeError: kaboom" in entries[0]["exception"]
+
+
+def test_security_headers_present_on_500() -> None:
+    from fastapi import FastAPI
+
+    from app.observability import SECURITY_HEADERS, setup_observability
+
+    temp_app = FastAPI()
+    setup_observability(temp_app)
+
+    @temp_app.get("/boom-headers")
+    def boom_headers() -> None:
+        raise RuntimeError("kaboom")
+
+    temp_client = TestClient(temp_app, raise_server_exceptions=False)
+    resp = temp_client.get("/boom-headers")
+    assert resp.status_code == 500
+    for header, value in SECURITY_HEADERS.items():
+        assert resp.headers.get(header.lower()) == value
+
+
+def test_security_headers_present(client: TestClient) -> None:
+    resp = client.post("/shorten", json={"url": "https://example.com/sec", "alias": "sec-hdrs"})
+    assert resp.status_code == 201
+    expected = {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "cross-origin-resource-policy": "same-origin",
+        "cross-origin-opener-policy": "same-origin",
+        "permissions-policy": "geolocation=(), microphone=(), camera=(), interest-cohort=(), payment=(), usb=()",
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    }
+    for header, value in expected.items():
+        assert resp.headers.get(header) == value
+
+    # Redirect and error responses should also carry hardening headers
+    redir = client.get("/sec-hdrs")
+    assert redir.status_code == 307
+    assert redir.headers.get("x-content-type-options") == "nosniff"
+    assert redir.headers.get("cross-origin-resource-policy") == "same-origin"
+    nf = client.get("/no-such-code-sec")
+    assert nf.status_code == 404
+    assert nf.headers.get("cache-control") == "no-store"

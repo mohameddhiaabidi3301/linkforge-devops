@@ -1,8 +1,11 @@
 # OWASP ZAP scan rules for LinkForge (format: <rule_id>\t<ACTION>\t<justification>)
 # Actions: IGNORE | INFO | WARN | FAIL
-# Security header rules are intentionally NOT ignored here so Phase 8 hardening (#14)
-# fixes them at the application layer and records before/after counts honestly.
-100001	WARN	Unexpected Content-Type was returned (FastAPI returns plain text on /metrics and JSON on API routes)
-10027	INFO	Information Disclosure - Suspicious Comments (FastAPI/Swagger UI static JS comments when ENABLE_DOCS=true in CI)
-10096	INFO	Timestamp Disclosure - Unix (timestamps in JSON responses such as expires_at/created_at or metrics epoch values)
-90022	WARN	Application Error Disclosure (keep visible to verify Redis/500 responses do not leak stack traces)
+# All Low/Medium/High security header and vulnerability rules (e.g. 10021 X-Content-Type-Options,
+# 90004 CORP, 10038 CSP, 10020 X-Frame-Options) remain enabled at their default WARN/FAIL level
+# and are fixed at the application layer in app/observability.py.
+10049	INFO	Informational only: API deliberately sets Cache-Control: no-store to prevent caching responses in shared proxies; ZAP reports that header as Non-Storable Content
+100000	INFO	Informational only: ZAP API scan probes invalid inputs and missing short codes, triggering expected HTTP 404/422 client-error responses (5xx remains gated by 90022)
+100001	WARN	Unexpected Content-Type was returned (FastAPI returns text/plain on /metrics and application/json on API routes)
+10027	INFO	Information Disclosure - Suspicious Comments (FastAPI/Swagger UI static JS comments when ENABLE_DOCS=true in CI only)
+10096	INFO	Timestamp Disclosure - Unix (timestamps in JSON responses such as expires_at/created_at or Prometheus epoch values)
+90022	WARN	Application Error Disclosure (keep gated to fail if Redis/500 responses ever leak stack traces)

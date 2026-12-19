@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
@@ -20,6 +21,16 @@ from prometheus_client import Counter, Gauge, Histogram
 
 EXCLUDED_PATHS = frozenset({"/health", "/ready", "/metrics"})
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=(), interest-cohort=(), payment=(), usb=()",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+}
 
 REQUEST_COUNT = Counter("http_requests_total", "Total HTTP requests", ["method", "path", "status"])
 REQUEST_DURATION = Histogram(
@@ -102,14 +113,13 @@ def setup_observability(app: FastAPI) -> None:
         start = time.perf_counter()
         REQUESTS_IN_PROGRESS.inc()
         status = 500
-        failed = False
+        exc: Exception | None = None
         try:
             response = await call_next(request)
             status = response.status_code
-            return response
-        except Exception:
-            failed = True
-            raise
+        except Exception as err:
+            exc = err
+            response = JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
         finally:
             REQUESTS_IN_PROGRESS.dec()
             elapsed = time.perf_counter() - start
@@ -127,6 +137,10 @@ def setup_observability(app: FastAPI) -> None:
                     "client_ip": request.client.host if request.client else "",
                     **_trace_fields(),
                 }
-                logger.log(level, "http_request", extra={"fields": fields}, exc_info=failed)
+                logger.log(level, "http_request", extra={"fields": fields}, exc_info=exc)
+        # Use setdefault so a route-level header can override a default without being overwritten.
+        for key, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(key, value)
+        return response
 
     _configure_tracing(app)
