@@ -1,0 +1,19 @@
+# Date: 2026-12-19T18:40:40Z
+# Commit: 820be2bd494ba69f16b5316a681c87943fb09775
+# Command: kubectl -n linkforge set env deploy/linkforge EVIDENCE_REV=v2 && rollout status && rollout history
+
+deployment.apps/linkforge env updated
+Waiting for deployment "linkforge" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "linkforge" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "linkforge" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "linkforge" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "linkforge" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "linkforge" rollout to finish: 1 old replicas are pending termination...
+deployment "linkforge" successfully rolled out
+
+deployment.apps/linkforge 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+

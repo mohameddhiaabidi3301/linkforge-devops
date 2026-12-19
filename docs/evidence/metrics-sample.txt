@@ -1,0 +1,40 @@
+# Date: 2026-12-19T18:40:26Z
+# Commit: 820be2bd494ba69f16b5316a681c87943fb09775
+# Command: curl -sS http://127.0.0.1:8000/metrics (filtered to LinkForge app metrics)
+
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",path="/metrics",status="200"} 4.0
+http_requests_total{method="GET",path="/health",status="200"} 2.0
+http_requests_total{method="POST",path="/shorten",status="201"} 6.0
+http_requests_total{method="GET",path="/{code}",status="307"} 6.0
+http_requests_total{method="GET",path="/stats/{code}",status="200"} 6.0
+http_requests_total{method="GET",path="/{code}",status="404"} 2.0
+http_requests_total{method="POST",path="/shorten",status="422"} 1.0
+# HELP http_requests_created Total HTTP requests
+# TYPE http_requests_created gauge
+# HELP http_request_duration_seconds HTTP request latency in seconds
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_count{method="GET",path="/metrics"} 4.0
+http_request_duration_seconds_sum{method="GET",path="/metrics"} 0.007931544994789874
+http_request_duration_seconds_count{method="GET",path="/health"} 2.0
+http_request_duration_seconds_sum{method="GET",path="/health"} 0.0012319639972702134
+http_request_duration_seconds_count{method="POST",path="/shorten"} 7.0
+http_request_duration_seconds_sum{method="POST",path="/shorten"} 0.03805925400229171
+http_request_duration_seconds_count{method="GET",path="/{code}"} 8.0
+http_request_duration_seconds_sum{method="GET",path="/{code}"} 0.025293143989983946
+http_request_duration_seconds_count{method="GET",path="/stats/{code}"} 6.0
+http_request_duration_seconds_sum{method="GET",path="/stats/{code}"} 0.0065807670034701005
+# HELP http_request_duration_seconds_created HTTP request latency in seconds
+# TYPE http_request_duration_seconds_created gauge
+# HELP http_requests_in_progress In-flight HTTP requests
+# TYPE http_requests_in_progress gauge
+http_requests_in_progress 1.0
+# HELP links_created_total Total shortened links created
+# TYPE links_created_total counter
+links_created_total 6.0
+# HELP links_created_created Total shortened links created
+# TYPE links_created_created gauge
+# HELP redirects_total Total successful redirects
+# TYPE redirects_total counter
+redirects_total 6.0

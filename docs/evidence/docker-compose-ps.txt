@@ -1,0 +1,10 @@
+# Date: 2026-12-19T18:40:26Z
+# Commit: 820be2bd494ba69f16b5316a681c87943fb09775
+# Command: docker compose ps
+
+NAME                     IMAGE                             COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+linkforge-api-1          linkforge:local                   "uvicorn app.main:ap…"   api          17 seconds ago   Up 16 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+linkforge-grafana-1      grafana/grafana:13.4.0            "/run.sh"                grafana      2 hours ago      Up 2 hours (healthy)      0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+linkforge-jaeger-1       jaegertracing/all-in-one:1.76.0   "/go/bin/all-in-one-…"   jaeger       2 hours ago      Up 2 hours (healthy)      9411/tcp, 14250/tcp, 0.0.0.0:4317-4318->4317-4318/tcp, [::]:4317-4318->4317-4318/tcp, 0.0.0.0:16686->16686/tcp, [::]:16686->16686/tcp, 14268/tcp
+linkforge-prometheus-1   prom/prometheus:v3.17.0           "/bin/prometheus --c…"   prometheus   2 hours ago      Up 2 hours (healthy)      0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+linkforge-redis-1        redis:7.4-alpine                  "docker-entrypoint.s…"   redis        2 hours ago      Up 2 hours (healthy)      6379/tcp

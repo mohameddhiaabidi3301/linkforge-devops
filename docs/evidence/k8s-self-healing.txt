@@ -1,0 +1,18 @@
+# Date: 2026-12-19T18:40:40Z
+# Commit: 820be2bd494ba69f16b5316a681c87943fb09775
+# Command: kubectl -n linkforge delete pod linkforge-58488f4d55-7rxsp && wait && get pods -o wide
+
+=== Before delete ===
+NAME                         READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+linkforge-58488f4d55-7rxsp   1/1     Running   0          81m   10.244.0.11   linkforge-control-plane   <none>           <none>
+linkforge-58488f4d55-jhkx8   1/1     Running   0          81m   10.244.0.10   linkforge-control-plane   <none>           <none>
+
+=== Delete pod ===
+pod "linkforge-58488f4d55-7rxsp" deleted from linkforge namespace
+Waiting for deployment "linkforge" rollout to finish: 1 of 2 updated replicas are available...
+deployment "linkforge" successfully rolled out
+
+=== After self-healing ===
+NAME                         READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+linkforge-58488f4d55-gcmm5   1/1     Running   0          11s   10.244.0.12   linkforge-control-plane   <none>           <none>
+linkforge-58488f4d55-jhkx8   1/1     Running   0          81m   10.244.0.10   linkforge-control-plane   <none>           <none>
